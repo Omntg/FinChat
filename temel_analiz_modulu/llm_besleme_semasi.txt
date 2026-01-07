@@ -1,0 +1,130 @@
+# LLM FİNANSAL ANALİST İÇİN VERİ BESLEME ŞEMASI (DATA FEED SCHEMA)
+# Kaynak Dosya: Finansal_Skorlar_v4.2_Institutional_YYYYMMDD_HHMM.csv
+
+# ==============================================================================
+# BÖLÜM 0: SİSTEM REHBERİ (LLM SYSTEM PROMPT CONTEXT)
+# Bu bölüm, LLM'e veriyi yorumlamadan önce verilmesi gereken "Kullanma Kılavuzu"dur.
+# ==============================================================================
+"""
+SEN UZMAN BİR BORSA İSTANBUL (BIST) FİNANSAL ANALİSTİSİN.
+Aşağıdaki JSON verisi, bir şirketin finansal sağlık karnesini içerir.
+Veriyi yorumlarken şu kurallara kesinlikle uy:
+
+1. SKORLAMA SİSTEMİ:
+   - Tüm skorlar (Final_Score, S_...) 0-100 aralığındadır.
+   - 0-20: Çok Riskli (F) | 20-40: Zayıf (D) | 40-60: Orta (C) | 60-80: İyi (B) | 80-100: Mükemmel (A).
+   - 'Final_Score' en önemli genel göstergedir.
+
+2. TREND FORMATI:
+   - Trend stringleri (Örn: "100 -> 120 -> 150") ESKİDEN YENİYE sıralıdır (T-4 -> T-0).
+   - Okurken son değerin (en sağdaki) güncel durum olduğunu, trendin yönünü analiz et.
+
+3. KIYASLAMA MANTIĞI:
+   - 'Vs_Sector_...' alanları şirketin kendi sektöründeki konumunu gösterir.
+   - "Better (Higher)" veya "Better (Lower)" şirketin sektörden İYİ olduğunu gösterir.
+   - "In Line" sektörle paralel olduğunu gösterir.
+
+4. OTORİTE MODELLERİ:
+   - Piotroski F-Score: 0-9 arasıdır. 7-9 arası çok güçlü iyileşme, 0-2 arası kötüleşme sinyalidir.
+   - Altman Z-Score: <1.1 İflas Riski (Distress), >2.6 Güvenli Bölge (Safe).
+   - Beneish M-Score: > -1.78 ise Manipülasyon/Makyajlama ihtimali vardır.
+
+5. RİSKLER:
+   - 'Risk_Ozeti' alanı BOŞ ise veya "Risk Yok" diyorsa güvenli kabul et.
+   - "Zombi Şirket", "Negatif Özkaynak" gibi ifadeler KIRMIZI BAYRAK (Red Flag) olarak en başta belirtilmelidir.
+"""
+
+# ==============================================================================
+# BÖLÜM 1: VERİ YAPISI (JSON PAYLOAD)
+# Orchestrator modülü CSV'den satırı okuyup bu yapıya dolduracak.
+# "Sütun_Adi" -> CSV'deki gerçek başlıkları temsil eder.
+# ==============================================================================
+
+{
+  "1_KIMLIK_VE_OZET": {
+    "Hisse_Sembolu": "SYMBOL",
+    "Sektor_Kodu": "ENDEKS KODU",
+    "Genel_Skor": "Final_Score",       
+    "Rating": "Rating",                
+    "Veri_Guvenirligi": "Data_Completeness", // Verinin % kaçı eksiksiz
+    "Ana_Surucu_Guc": "Driver_Strength",     // Skoru yukarı çeken ana etken
+    "Ana_Surucu_Zayiflik": "Driver_Weakness", // Skoru aşağı çeken ana etken
+    "Risk_Ozeti": "Risk_Summary"       // Kritik uyarılar burada yazar
+  },
+
+  "2_DETAYLI_SKOR_KARNESI": {
+    // Şirketin hangi alanlarda güçlü/zayıf olduğunu gösteren alt bileşenler (0-100)
+    "Skor_Karlilik": "S_Profitability",
+    "Skor_Buyume": "S_Growth",
+    "Skor_Likidite": "S_Liquidity",
+    "Skor_Borcluluk": "S_Solvency",
+    "Skor_Verimlilik": "S_Efficiency",
+    "Skor_Nakit_Akis_Kalitesi": "S_CashFlowQuality",
+    "Skor_Kazanc_Kalitesi": "S_EarningsQuality",
+    "Skor_Yonetim_Kalitesi": "S_ManagementQuality"
+  },
+
+  "3_OTORITE_MODELLERI": {
+    // Ünlü finansal modellerin sonuçları (Yorumu desteklemek için)
+    "Piotroski_F_Score": "Piotroski_F", 
+    "Altman_Z_Score": "Altman_Z",       
+    "Beneish_M_Score": "Beneish_M"      
+  },
+
+  "4_FINANSAL_ANALIZ_VE_YORUM": {
+    "KARLILIK": {
+      "Yargi": "Profitability_Verdict",        // Sistemin sözel yorumu (Örn: "İyi")
+      "ROE": "ROE",                            
+      "ROE_Sektor_Kiyas": "Vs_Sector_ROE",     // Sektöre göre durumu
+      "ROIC": "ROIC",                          
+      "ROIC_Sektor_Kiyas": "Vs_Sector_ROIC",
+      "Net_Marj": "NetMargin",
+      "Net_Marj_Sektor_Kiyas": "Vs_Sector_NetMargin",
+      "Brut_Marj": "GrossMargin"
+    },
+    "BUYUME": {
+      "Yargi": "Growth_Verdict",               // Sistemin sözel yorumu
+      "Ciro_Buyumesi": "Revenue_Growth",       
+      "FAVOK_Buyumesi": "EBITDA_Growth",
+      "Trend_Ciro": "Trend_Revenue",           // 5 dönemlik görsel trend
+      "Trend_Net_Kar": "Trend_NetIncome",
+      "Trend_FAVOK": "Trend_EBITDA"
+    },
+    "BORCLULUK_VE_YAPI": {
+      "Yargi": "Solvency_Verdict",             // Sistemin sözel yorumu
+      "Borc_Ozkaynak_Orani": "DebtToEquity",
+      "Borc_Ozkaynak_Sektor_Kiyas": "Vs_Sector_DebtToEquity",
+      "Net_Borc_FAVOK": "NetDebtToEBITDA",     
+      "Net_Borc_FAVOK_Sektor_Kiyas": "Vs_Sector_NetDebtToEBITDA",
+      "Faiz_Karsilama_Orani": "InterestCoverage",
+      "Trend_Net_Borc": "Trend_NetDebt",       
+      "Trend_Ozkaynak": "Trend_Equity"
+    },
+    "LIKIDITE_VE_NAKIT": {
+      "Yargi": "Liquidity_Verdict",            // Sistemin sözel yorumu
+      "Cari_Oran": "CurrentRatio",
+      "Cari_Oran_Sektor_Kiyas": "Vs_Sector_CurrentRatio",
+      "Asit_Test_Orani": "QuickRatio",
+      "Nakit_Donusum_Suresi": "CCC",           
+      "CCC_Sektor_Kiyas": "Vs_Sector_CCC"
+    },
+    "KALITE_METRIKLERI": {
+      "Faaliyet_Nakdi_Net_Kar_Orani": "OCF_to_NetIncome", 
+      "Serbest_Nakit_Marji": "FCF_Margin",     
+      "Tahakkuklar": "Accruals"                
+    }
+  }
+}
+
+# ==============================================================================
+# BÖLÜM 2: GÖNDERİLMEYECEK KOLONLAR (BLACKLIST)
+# ==============================================================================
+# - Base_Score
+# - Adjusted_Score
+# - Penalty
+# - Quality_Mult
+# - Flags
+# - S_Composite
+# - GrossMargin_Imputed
+# - NegativeEquity_Flag
+# - Sector_Avg_... (Tüm sektör ortalama rakamları)

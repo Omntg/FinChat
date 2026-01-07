@@ -1,0 +1,27 @@
+I need you to build the Frontend for FinChat.
+
+I have prepared a detailed design specification in `AI_CODER_FRONTEND_PLAN.md`.
+
+Please execute the following steps:
+
+1.  **Read the Plan:** Understand the design language (Dark/Premium), the layout (3 columns + 1 synthesis), and the specific "Hype Loading" requirement.
+
+2.  **Setup:** 
+    *   Initialize the `frontend/` directory using Next.js 14 (App Router), Tailwind CSS, and TypeScript.
+    *   Initialize Shadcn/UI (this is critical for the premium look).
+    *   Install necessary dependencies: `lucide-react`, `react-markdown`, `@tailwindcss/typography`, `framer-motion` (for typing effects).
+
+3.  **Implementation:** 
+    *   Build the `AnalysisCard`, `SearchHero`, and `TypingLoader` components.
+    *   Create the main page layout strictly following the "3 Pillars + Synthesis" grid structure defined in the plan.
+    *   Implement the "Hype Loading" typing effect.
+
+4.  **Integration:** 
+    *   Connect the frontend to the existing Backend API (`http://127.0.0.1:8000/api/v1/chat`).
+    *   Handle the JSON response and render the Markdown content beautifully.
+
+**Constraint:** 
+*   Ensure the design looks premium, institutional, and high-trust. Avoid neon colors.
+*   **NO EMOJIS.** Do not use colorful emojis anywhere.
+*   **Elite Iconography:** Use `lucide-react` with thin strokes for all icons.
+*   Use the specific dark theme palette described in the plan.

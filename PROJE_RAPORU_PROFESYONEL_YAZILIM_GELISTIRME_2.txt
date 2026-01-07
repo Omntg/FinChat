@@ -1,0 +1,835 @@
+================================================================================
+                    FİNCHAT - YAPAY ZEKA DESTEKLİ FİNANSAL ANALİZ PLATFORMU
+                         PROFESYONEL YAZILIM GELİŞTİRME 2 - PROJE RAPORU
+================================================================================
+
+Hazırlayan: [Öğrenci Adı Soyadı]
+Tarih: Ocak 2026
+Ders: Profesyonel Yazılım Geliştirme 2
+
+================================================================================
+                                    İÇİNDEKİLER
+================================================================================
+
+1. PROJENİN AMACI VE KAPSAMI .................................................. 35
+   1.1. Projenin Amacı
+   1.2. Projenin Kapsamı
+   1.3. Beklenen Çıktılar
+
+2. KULLANILAN TEKNOLOJİLER ................................................... 60
+   2.1. Backend Teknolojileri
+   2.2. Frontend Teknolojileri
+   2.3. Veri Analiz Modülleri
+   2.4. Yapay Zeka ve LLM Entegrasyonu
+
+3. SİSTEM TASARIMI VE MİMARİ ................................................. 100
+   3.1. Genel Mimari Yapısı
+   3.2. Repository Pattern (Depo Deseni)
+   3.3. Map-Reduce Pipeline Mimarisi
+   3.4. Modüler Yapı
+
+4. VERİ TOPLAMA VE İŞLEME SÜREÇLERİ .......................................... 180
+   4.1. Makro Dalga Analiz Modülü
+   4.2. Teknik Analiz Modülü
+   4.3. Temel Analiz Modülü
+
+5. KODLAMA VE GELİŞTİRME SÜRECİ .............................................. 270
+   5.1. Backend Geliştirme
+   5.2. Frontend Geliştirme
+   5.3. Veri Pipeline Geliştirme
+
+6. ARAYÜZ TASARIMI ........................................................... 350
+   6.1. Kullanıcı Arayüzü Bileşenleri
+   6.2. Tasarım Prensipleri
+
+7. PROJE İLERLEMESİ VE GÖREV DAĞILIMI ........................................ 400
+   7.1. Proje Fazları
+   7.2. Görev Dağılımı
+
+8. KARŞILAŞILAN SORUNLAR VE ÇÖZÜM STRATEJİLERİ ............................... 430
+   8.1. Teknik Sorunlar
+   8.2. Tasarım Sorunları
+   8.3. Performans Sorunları
+
+9. UYGULAMA EKRAN GÖRÜNTÜLERİ VE AÇIKLAMALAR ................................. 480
+
+10. SONUÇLAR VE DEĞERLENDİRME ............................................... 530
+    10.1. Başarılar
+    10.2. Öğrenilen Dersler
+    10.3. Gelecek Geliştirmeler
+
+================================================================================
+1. PROJENİN AMACI VE KAPSAMI
+================================================================================
+
+1.1. Projenin Amacı
+-------------------
+FinChat, Borsa İstanbul (BIST) hisse senetleri için yapay zeka destekli 
+kapsamlı finansal analiz sunan bir web uygulamasıdır. Projenin temel amacı:
+
+• Yatırımcıların hisse senedi analizlerini tek bir platformda yapabilmesini 
+  sağlamak
+• Makroekonomik veriler, teknik analiz göstergeleri ve temel finansal oranları 
+  birleştirerek bütünsel bir analiz sunmak
+• LLM (Large Language Model) teknolojisini kullanarak verileri anlamlı 
+  yorumlara dönüştürmek
+• Profesyonel fon yöneticilerinin kullandığı analiz tekniklerini bireysel 
+  yatırımcılara erişilebilir kılmak
+
+1.2. Projenin Kapsamı
+---------------------
+Proje aşağıdaki ana bileşenlerden oluşmaktadır:
+
+A) Backend API Servisi:
+   - FastAPI tabanlı RESTful API
+   - LangChain ile LLM orkestrasyonu
+   - Asenkron işlem desteği
+
+B) Frontend Web Uygulaması:
+   - Next.js 14 App Router
+   - React 19 ile modern component yapısı
+   - Responsive ve premium tasarım
+
+C) Veri Analiz Modülleri:
+   - Makro Dalga Analiz Modülü (Makroekonomik Veriler)
+   - Teknik Analiz Modülü (Fiyat ve Hacim Analizleri)
+   - Temel Analiz Modülü (Finansal Tablo Analizleri)
+
+1.3. Beklenen Çıktılar
+----------------------
+• Kullanıcının hisse sembolü girerek kapsamlı analiz alabilmesi
+• 4 farklı analiz perspektifi: Makro, Teknik, Temel ve Sentez
+• AL/SAT/TUT önerileri ile yatırım karar desteği
+• Risk seviyeleri ve destek/direnç noktalari
+• Markdown formatında okunabilir raporlar
+
+================================================================================
+2. KULLANILAN TEKNOLOJİLER
+================================================================================
+
+2.1. Backend Teknolojileri
+--------------------------
++---------------------------+--------------------------------------------------+
+| Teknoloji                 | Kullanım Amacı                                   |
++---------------------------+--------------------------------------------------+
+| Python 3.10+              | Ana programlama dili                             |
+| FastAPI                   | Web framework, REST API geliştirme               |
+| LangChain                 | LLM orkestrasyon ve zincir yönetimi              |
+| langchain-openai          | OpenAI uyumlu API istemcisi                      |
+| Pydantic 2.0+             | Veri doğrulama ve şema tanımları                 |
+| asyncio                   | Asenkron programlama                             |
+| python-dotenv             | Çevre değişkenleri yönetimi                      |
+| uvicorn                   | ASGI sunucu                                      |
++---------------------------+--------------------------------------------------+
+
+requirements.txt içeriği:
+- fastapi
+- langchain-core
+- langchain-openai
+- pydantic>=2.0
+- python-dotenv
+- uvicorn
+
+2.2. Frontend Teknolojileri
+---------------------------
++---------------------------+--------------------------------------------------+
+| Teknoloji                 | Kullanım Amacı                                   |
++---------------------------+--------------------------------------------------+
+| Next.js 16.1.1            | React framework (App Router)                     |
+| React 19.2.3              | UI kütüphanesi                                   |
+| TypeScript 5              | Tip güvenli JavaScript                           |
+| Tailwind CSS 4            | Utility-first CSS framework                      |
+| Framer Motion 12          | Animasyonlar                                     |
+| lucide-react              | İkon kütüphanesi                                 |
+| react-markdown            | Markdown render                                  |
+| class-variance-authority  | Component varyasyonları                          |
++---------------------------+--------------------------------------------------+
+
+2.3. Veri Analiz Modülleri Teknolojileri
+----------------------------------------
++---------------------------+--------------------------------------------------+
+| Teknoloji                 | Modül ve Kullanım                                |
++---------------------------+--------------------------------------------------+
+| pandas                    | Tüm modüller - Veri işleme                       |
+| numpy                     | Tüm modüller - Sayısal hesaplamalar              |
+| tvDatafeed                | Teknik Analiz - TradingView veri çekme           |
+| requests                  | Makro Analiz - API istekleri                     |
+| EVDS API                  | Makro Analiz - TCMB verileri                     |
++---------------------------+--------------------------------------------------+
+
+2.4. Yapay Zeka ve LLM Entegrasyonu
+-----------------------------------
+LLM Sağlayıcı: ZhipuAI (GLM-4.5-Flash modeli)
+API Uyumluluğu: OpenAI API protokolü
+Base URL: https://open.bigmodel.cn/api/paas/v4/
+
+Özellikler:
+• Paralel LLM çağrıları (asyncio ile)
+• Eşzamanlılık limiti: 2 (ZhipuAI sınırlaması)
+• Max retries: 3 (Kararlılık için)
+• Temperature: 0.1 (Deterministik çıktılar için)
+
+================================================================================
+3. SİSTEM TASARIMI VE MİMARİ
+================================================================================
+
+3.1. Genel Mimari Yapısı
+------------------------
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              FİNCHAT MİMARİSİ                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+                           ┌──────────────────────┐
+                           │   FRONTEND (Next.js) │
+                           │    localhost:3000    │
+                           └──────────┬───────────┘
+                                      │ HTTP POST
+                                      ▼
+                           ┌──────────────────────┐
+                           │  BACKEND (FastAPI)   │
+                           │    localhost:8000    │
+                           │  POST /api/v1/chat   │
+                           └──────────┬───────────┘
+                                      │
+              ┌───────────────────────┼───────────────────────┐
+              │                       │                       │
+              ▼                       ▼                       ▼
+    ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+    │  MAKRO MODÜLÜ   │    │ TEKNİK MODÜLÜ   │    │  TEMEL MODÜLÜ   │
+    │ macro_analysis  │    │ final_analysis  │    │ final_financial │
+    │    .json        │    │ _payload.json   │    │ _analysis.json  │
+    └────────┬────────┘    └────────┬────────┘    └────────┬────────┘
+             │                      │                      │
+             └──────────────────────┼──────────────────────┘
+                                    │
+                                    ▼
+                           ┌──────────────────────┐
+                           │     LLM SERVİSİ      │
+                           │  (ZhipuAI GLM-4.5)   │
+                           └──────────────────────┘
+
+3.2. Repository Pattern (Depo Deseni)
+-------------------------------------
+Proje, gelecekte veritabanı migrasyonuna olanak sağlayan Repository Pattern 
+kullanmaktadır.
+
+Dizin Yapısı: backend/app/repositories/
+
+Dosyalar:
+├── base.py              # Soyut temel sınıf (BaseStockRepository)
+└── json_repository.py   # JSON dosya implementasyonu
+
+Temel Sınıf (BaseStockRepository):
+----------------------------------
+Bu soyut sınıf şu metodları tanımlar:
+• get_macro_data() -> Dict
+• get_macro_schema() -> str
+• get_technical_data(symbol) -> Dict
+• get_technical_schema() -> str
+• get_fundamental_data(symbol) -> Dict
+• get_fundamental_schema() -> str
+
+JSON Implementasyonu (JsonFileStockRepository):
+-----------------------------------------------
+• Komşu dizinlerdeki JSON dosyalarını okur
+• pathlib ile platform bağımsız yol çözümlemesi
+• UTF-8 encoding garantisi
+• Lazy loading ile cache mekanizması
+• Hata toleranslı: Eksik dosyalarda None dönüşü, çökme yok
+
+Önemli Tasarım Kararı:
+Servis katmanı JSON dosyalarından habersizdir. Sadece repository metodlarını 
+çağırır. Bu, Supabase gibi bir veritabanına geçişi basitleştirir.
+
+3.3. Map-Reduce Pipeline Mimarisi
+---------------------------------
+LangChain ile uygulanmış Map-Reduce deseni:
+
+ADIM 1: Sembol Çıkarma (Kural Tabanlı)
+--------------------------------------
+• LLM kullanılmaz - Regex ile hız optimizasyonu
+• Pattern: \b[A-Z]{4,5}\b (4-5 büyük harf)
+• Örnek: "THYAO analizi yap" -> "THYAO" çıkarılır
+
+ADIM 2: Paralel LLM İşleme (MAP Aşaması)
+----------------------------------------
+asyncio.gather() ile 3 zincir eşzamanlı çalışır:
+
+┌─────────────────────────────────────────────────────────────────┐
+│                        PARALEL ZİNCİRLER                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  Zincir A (Makro)     Zincir B (Teknik)    Zincir C (Temel)     │
+│       │                     │                    │              │
+│       ▼                     ▼                    ▼              │
+│  macro_analysis.json   THYAO verisi       THYAO verisi          │
+│       +                     +                    +              │
+│  macro_llm_schema.txt  technical_schema   llm_besleme_semasi    │
+│       │                     │                    │              │
+│       ▼                     ▼                    ▼              │
+│  Makro Özet            Teknik Analiz      Temel Analiz          │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+Not: Semaphore ile eşzamanlılık 2 ile sınırlandırılmıştır (ZhipuAI limiti).
+
+ADIM 3: Sentez (REDUCE Aşaması)
+-------------------------------
+Zincir D - Senior Chief Investment Officer Rolü:
+• 3 analizi birleştirir
+• Risk uyarılarını önceliklendirir
+• Fırsatları vurgular
+• Spesifik veri noktalarını korur
+• AL/SAT/TUT önerisi çıkarır
+
+3.4. Modüler Yapı
+-----------------
+Proje Dizin Yapısı:
+
+FinChat/
+├── backend/                          # FastAPI Backend
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── routes.py            # API endpoint tanımları
+│   │   ├── models/
+│   │   │   └── schemas.py           # Pydantic şemaları
+│   │   ├── repositories/
+│   │   │   ├── base.py              # Soyut repository
+│   │   │   └── json_repository.py   # JSON implementasyonu
+│   │   ├── services/
+│   │   │   └── llm_service.py       # LangChain pipeline
+│   │   └── main.py                  # FastAPI uygulama fabrikası
+│   ├── run_server.py                # Sunucu başlatıcı
+│   ├── requirements.txt
+│   └── .env                         # API anahtarları
+│
+├── frontend/                         # Next.js Frontend
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── page.tsx             # Ana sayfa
+│   │   │   ├── layout.tsx           # Layout wrapper
+│   │   │   └── globals.css          # Global stiller
+│   │   ├── components/
+│   │   │   ├── search-hero.tsx      # Arama bileşeni
+│   │   │   ├── analysis-card.tsx    # Analiz kartı
+│   │   │   └── typing-loader.tsx    # Yükleme animasyonu
+│   │   └── lib/
+│   │       └── api.ts               # Backend API istemcisi
+│   └── package.json
+│
+├── makro_dalga_analiz_modulu/        # Makro Veri Modülü
+│   ├── main.py                      # Ana orkestratör
+│   ├── macro_waves_pipeline.py      # Hesaplama motoru
+│   ├── fetch_and_parse_cds.py       # CDS veri çekici
+│   ├── config.json                  # EVDS yapılandırması
+│   ├── macro_analysis.json          # [ÇIKTI] LLM verisi
+│   └── macro_llm_schema.txt         # LLM yorumlama şeması
+│
+├── teknik_analiz_modulu/             # Teknik Analiz Modülü
+│   ├── tvData_4s_1D.py              # TradingView veri çekici
+│   ├── calculate_ema_score.py       # EMA trend analizi
+│   ├── calculate_momentum_score.py  # Momentum analizi
+│   ├── calculate_reg_score.py       # Regresyon analizi
+│   ├── calculate_liquidity_score.py # Likidite analizi
+│   ├── calculate_alpha_risk.py      # Risk/Alpha analizi
+│   ├── SR.py                        # Destek/Direnç
+│   ├── generate_master_json.py      # JSON birleştirici
+│   ├── run_pipeline.bat             # Pipeline çalıştırıcı
+│   ├── final_analysis_payload.json  # [ÇIKTI] LLM verisi
+│   └── technical_analysis_schema.txt # LLM yorumlama şeması
+│
+└── temel_analiz_modulu/              # Temel Analiz Modülü
+    ├── Finansal_Veri.py             # Finansal veri çekici
+    ├── scoring_fa.py                # Finansal skorlama motoru
+    ├── generate_financial_master_json.py # JSON birleştirici
+    ├── run_financial_pipeline.bat   # Pipeline çalıştırıcı
+    ├── final_financial_analysis_payload.json # [ÇIKTI] LLM verisi
+    └── llm_besleme_semasi.txt       # LLM yorumlama şeması
+
+================================================================================
+4. VERİ TOPLAMA VE İŞLEME SÜREÇLERİ
+================================================================================
+
+4.1. Makro Dalga Analiz Modülü
+------------------------------
+AMAÇ: Türkiye piyasaları için makroekonomik zemin analizi
+
+VERİ KAYNAKLARI:
+• EVDS (TCMB) API - Enflasyon, M2, Faiz oranları
+• Dış kaynaklar - CDS (Risk Primi) verileri
+
+HESAPLAMA SÜREÇLERİ:
+1. Reel Faiz Hesabı (Real Spread)
+2. Reel Büyüme Hesabı (Real YoY)
+3. Z-Score Normalizasyonu
+4. Gecikme Cezalandırması (Lag Penalty)
+
+ÇIKTI YAPISI (macro_analysis.json):
+{
+  "Genel_Sinyal": "UYARI / FIRSATLARI DEĞERLENDİR / DİKKATLİ OL",
+  "Piyasa_Zemin_Skoru": 0-100,
+  "Sinyal_Detaylari": {
+    "Reel_Faiz": {...},
+    "Likidite_M2": {...},
+    "Risk_Primi_CDS": {...}
+  }
+}
+
+4.2. Teknik Analiz Modülü
+-------------------------
+AMAÇ: BIST hisseleri için profesyonel teknik analiz verisi üretmek
+
+VERİ KAYNAĞI: TradingView API (tvDatafeed kütüphanesi)
+GÜNCELLEME: Günlük (piyasa kapanışı)
+
+HESAPLAMA MODELLERİ:
+
+1. EMA Trend Analizi (calculate_ema_score.py):
+   - EMA Ribbon (5, 10, 20, 50, 100, 200)
+   - Sıralama kalitesi
+   - Trend eğimi
+   - Makas genişliği
+
+2. Momentum Analizi (calculate_momentum_score.py):
+   - Kısa vade güç
+   - İvme anomalisi (Z-Score)
+   - Hızlanma skoru
+   - Yorgunluk göstergeleri
+
+3. Regresyon Analizi (calculate_reg_score.py):
+   - Lineer kanal uyumu
+   - 3 vade: Kısa, Orta, Uzun
+   - Pearson korelasyonu
+   - Kanal pozisyonu
+
+4. Likidite Analizi (calculate_liquidity_score.py):
+   - Hacim derinliği
+   - Amihud etkisi
+   - Hacim istikrarı (CV)
+
+5. Destek/Direnç (SR.py):
+   - Pivot noktaları
+   - Statik seviyeler
+   - Seviye güçleri
+
+6. Risk & Alpha (calculate_alpha_risk.py):
+   - ATR volatilite
+   - Stop-loss önerisi
+   - XU100'e göre Alpha
+
+ÇIKTI YAPISI (final_analysis_payload.json):
+[
+  {
+    "1_VARLIK_KIMLIK": {"Sembol": "THYAO", "Son_Fiyat": 272.5},
+    "2_TREND_GIDISATI_EMA": {...},
+    "3_MOMENTUM_VE_IVME": {...},
+    "4_DINAMIK_KANAL_ANALIZI_REGRESYON": {...},
+    "5_GUVEN_VE_LIKIDITE": {...},
+    "6_DESTEK_VE_DIRENC": {...},
+    "7_RISK_VE_ALFA": {...}
+  },
+  ...
+]
+
+4.3. Temel Analiz Modülü
+------------------------
+AMAÇ: Şirketlerin finansal sağlık analizini yapmak
+
+VERİ KAYNAĞI: KAP bilanço verileri
+GÜNCELLEME: Çeyreklik (mali tablo açıklanınca)
+
+KAPSAM DIŞI SEKTÖRLER:
+• XBANK (Bankalar) - Farklı bilanço yapısı
+• XSGRT (Sigortacılık) - Farklı bilanço yapısı
+
+HESAPLAMA MODELLERİ (scoring_fa.py - InstitutionalFinancialScorer):
+
+1. Karlılık Metrikleri:
+   - ROE, ROIC, ROCE, ROA
+   - Net Marj, Brüt Marj, Faaliyet Marjı
+
+2. Büyüme Metrikleri:
+   - Hasılat Büyümesi (YoY)
+   - Net Kar Büyümesi
+   - EBITDA Büyümesi
+   - Organik Büyüme Kalitesi
+
+3. Likidite Metrikleri:
+   - Cari Oran (Current Ratio)
+   - Asit Test (Quick Ratio)
+   - Nakit Oranı
+
+4. Borçluluk Metrikleri:
+   - Borç/Özkaynak
+   - Net Borç/EBITDA
+   - Faiz Karşılama Oranı
+
+5. Otorite Modelleri:
+   - Piotroski F-Score (Finansal güç)
+   - Altman Z-Score (İflas riski)
+   - Beneish M-Score (Manipülasyon riski)
+
+6. Sektörel Kıyaslama:
+   - Medyan karşılaştırması
+   - Sektör bazlı ağırlıklandırma
+
+ÇIKTI YAPISI (final_financial_analysis_payload.json):
+[
+  {
+    "1_KIMLIK_VE_OZET": {"Hisse_Sembolu": "THYAO", "Genel_Skor": 75},
+    "2_KARLILIK": {...},
+    "3_BUYUME": {...},
+    "4_LIKIDITE": {...},
+    "5_BORCLANMA": {...},
+    "6_OTORITE_MODELLERI": {...}
+  },
+  ...
+]
+
+================================================================================
+5. KODLAMA VE GELİŞTİRME SÜRECİ
+================================================================================
+
+5.1. Backend Geliştirme
+-----------------------
+AŞAMA 1: Proje Yapısı ve Temel Kurulum
+- backend/ dizini oluşturuldu
+- requirements.txt hazırlandı
+- .env template oluşturuldu
+- Virtual environment kurulumu
+
+AŞAMA 2: Domain Katmanı
+- Pydantic modelleri tanımlandı (schemas.py)
+  • ChatRequest: {"query": "str"}
+  • ChatResponse: symbol, macro_analysis, technical_analysis, 
+                  fundamental_analysis, synthesis, processing_info
+  • HealthResponse: {"status": "ok"}
+
+AŞAMA 3: Data Katmanı (Repository)
+- BaseStockRepository soyut sınıfı
+- JsonFileStockRepository implementasyonu
+- pathlib ile yol çözümlemesi
+- UTF-8 encoding garantisi
+
+AŞAMA 4: Servis Katmanı (LLM Pipeline)
+- AnalysisService sınıfı
+- 4 LangChain zinciri:
+  • _run_macro_chain()
+  • _run_technical_chain(symbol)
+  • _run_fundamental_chain(symbol)
+  • _run_synthesis_chain()
+- Semaphore ile eşzamanlılık kontrolü
+- Debug logging desteği
+
+AŞAMA 5: API Katmanı
+- FastAPI router
+- /health endpoint (GET)
+- /api/v1/chat endpoint (POST)
+- CORS middleware (tüm originler izinli)
+- Dependency injection
+
+5.2. Frontend Geliştirme
+------------------------
+AŞAMA 1: Proje Oluşturma
+- npx create-next-app@latest ile Next.js 14 kurulumu
+- TypeScript, Tailwind CSS, App Router seçenekleri
+- ESLint konfigürasyonu
+
+AŞAMA 2: Bağımlılıklar
+- framer-motion (animasyonlar)
+- lucide-react (ikonlar)
+- react-markdown (markdown render)
+- @tailwindcss/typography
+
+AŞAMA 3: Component Geliştirme
+
+A) SearchHero Komponenti (search-hero.tsx):
+   - Hisse sembolü arama formu
+   - Glassmorphism efekti
+   - Yükleme durumu göstergesi
+
+B) AnalysisCard Komponenti (analysis-card.tsx):
+   - 3 sütunlu kart yapısı
+   - Renk varyasyonları (blue, emerald, purple)
+   - Markdown içerik render
+   - Overflow scroll
+
+C) TypingLoader Komponenti (typing-loader.tsx):
+   - "Hype Loading" animasyonu
+   - Yazı makinesi efekti
+   - Mesaj döngüsü
+
+AŞAMA 4: Ana Sayfa (page.tsx)
+- State yönetimi (useState)
+- API çağrısı (analyzeStock)
+- Koşullu render (loading, error, results)
+- 3+1 grid layout (3 sütun + sentez)
+
+5.3. Veri Pipeline Geliştirme
+-----------------------------
+Her modül için batch script hazırlandı:
+- run_pipeline.bat (Teknik Analiz)
+- run_financial_pipeline.bat (Temel Analiz)
+
+Pipeline adımları:
+1. Veri çekme (API/Web)
+2. Veri işleme (pandas)
+3. Skorlama hesaplamaları
+4. JSON dönüşümü
+5. Çıktı dosyası yazımı
+
+================================================================================
+6. ARAYÜZ TASARIMI
+================================================================================
+
+6.1. Kullanıcı Arayüzü Bileşenleri
+----------------------------------
+
+HEADER:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  📊 FinChat                              Yapay Zeka Destekli Finansal Analiz│
+└─────────────────────────────────────────────────────────────────────────────┘
+
+ARAMA ALANI (SearchHero):
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    FinChat ile Hisse Analizi Yapın                          │
+│                                                                             │
+│          ┌──────────────────────────────────────────────────┐              │
+│          │  Hisse sembolü girin (örn: THYAO)    [Analiz Et] │              │
+│          └──────────────────────────────────────────────────┘              │
+│                                                                             │
+│              Yapay zeka destekli kapsamlı finansal analiz                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+ANALİZ SONUÇLARI:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        THYAO Analiz Raporu                                  │
+│                        07.01.2026 13:45                                     │
+├─────────────────────┬─────────────────────┬─────────────────────────────────┤
+│  🌐 Makro Dalga     │  📊 Teknik Analiz   │  🏢 Temel Analiz                │
+│  Analizi            │                     │                                 │
+│                     │                     │                                 │
+│  [Makro içerik]     │  [Teknik içerik]    │  [Temel içerik]                 │
+│                     │                     │                                 │
+├─────────────────────┴─────────────────────┴─────────────────────────────────┤
+│  🧠 Yapay Zeka Sentezi ve Karar Raporu                                      │
+│                                                                             │
+│  ## 1. YÖNETİCİ ÖZETİ                                                       │
+│  - Hisse durumu özeti                                                       │
+│  - AL/SAT/TUT önerisi                                                       │
+│  - Risk seviyesi                                                            │
+│                                                                             │
+│  ## 2. MAKRO ÖZET                                                           │
+│  ...                                                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+FOOTER:
+┌─────────────────────────────────────────────────────────────────────────────┐
+│      FinChat - Yapay Zeka Destekli Finansal Analiz Platformu                │
+│                                                                             │
+│  ⚠️ Bu analiz raporları yapay zeka tarafından oluşturulmaktadır ve         │
+│     yatırım tavsiyesi niteliği taşımaz.                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+6.2. Tasarım Prensipleri
+------------------------
+• Dark Mode: Koyu arka plan (#0a0a0a), açık metin
+• Glassmorphism: Yarı saydam kartlar, backdrop-blur
+• Premium Hissi: Gradient border-top, soft shadows
+• Renk Paleti:
+  - Primary: Mavi (#3b82f6)
+  - Makro: Mavi aksan
+  - Teknik: Yeşil aksan (emerald)
+  - Temel: Mor aksan (purple)
+  - Sentez: Amber aksan
+• Typography: Inter font ailesi
+• Responsive: Mobile-first, 3 sütunlu grid (md breakpoint)
+
+================================================================================
+7. PROJE İLERLEMESİ VE GÖREV DAĞILIMI
+================================================================================
+
+7.1. Proje Fazları
+------------------
+
+FAZ 1: Planlama ve Analiz (1 Hafta)
+□ Gereksinim analizi
+□ Mimari tasarım
+□ Teknoloji seçimi
+□ Master plan dokümanı oluşturma
+
+FAZ 2: Veri Modülleri Geliştirme (3 Hafta)
+□ Makro analiz modülü implementasyonu
+□ Teknik analiz modülü implementasyonu
+□ Temel analiz modülü implementasyonu
+□ JSON çıktı formatları belirleme
+
+FAZ 3: Backend Geliştirme (2 Hafta)
+□ FastAPI kurulumu
+□ Repository pattern implementasyonu
+□ LangChain pipeline geliştirme
+□ API endpoint'leri
+
+FAZ 4: Frontend Geliştirme (2 Hafta)
+□ Next.js kurulumu
+□ Component geliştirme
+□ API entegrasyonu
+□ UI/UX iyileştirmeleri
+
+FAZ 5: Test ve Optimizasyon (1 Hafta)
+□ Entegrasyon testleri
+□ Performans optimizasyonu
+□ Hata düzeltmeleri
+□ Dokümantasyon
+
+7.2. Görev Dağılımı
+-------------------
+[Bu alanı ekip yapısına göre doldurunuz]
+
+• Backend Geliştirici: FastAPI, LangChain, Repository Pattern
+• Frontend Geliştirici: Next.js, React, Tailwind CSS
+• Veri Mühendisi: Python veri modülleri, pandas, numpy
+• DevOps: Deployment, environment yönetimi
+
+================================================================================
+8. KARŞILAŞILAN SORUNLAR VE ÇÖZÜM STRATEJİLERİ
+================================================================================
+
+8.1. Teknik Sorunlar
+--------------------
+
+SORUN 1: ZhipuAI Eşzamanlılık Limiti
+Durum: API 429 (Too Many Requests) hatası
+Çözüm: asyncio.Semaphore(2) ile eşzamanlı istek sayısı 2 ile sınırlandırıldı
+
+SORUN 2: Büyük JSON Dosyaları
+Durum: Temel analiz JSON'u 2MB+ boyutunda
+Çözüm: Lazy loading ve cache mekanizması eklendi. LLM'e sadece ilgili hisse 
+       verisi gönderilir, tüm dosya değil.
+
+SORUN 3: Türkçe Karakter Encoding
+Durum: JSON dosyalarında Türkçe karakterler bozuluyordu
+Çözüm: Tüm dosya işlemlerinde encoding="utf-8" ve ensure_ascii=False kullanıldı
+
+SORUN 4: Banka/Sigorta Hisseleri Eksik Veri
+Durum: XBANK ve XSGRT sektörleri temel analizden hariç
+Çözüm: Repository None dönerse, pipeline gracefully atlar, hata vermez
+
+8.2. Tasarım Sorunları
+----------------------
+
+SORUN 1: LLM Çıktı Uzunluğu
+Durum: İlk versiyonlarda çok uzun sentez çıktıları
+Çözüm: Prompt optimizasyonu - yapılandırılmış çıktı formatı zorunlu kılındı
+
+SORUN 2: Sembol Tespiti
+Durum: İlk tasarımda LLM ile sembol çıkarma çok yavaştı
+Çözüm: Regex tabanlı kural-bazlı çıkarım (LLM kullanılmaz)
+
+8.3. Performans Sorunları
+-------------------------
+
+SORUN 1: Yavaş API Yanıtları
+Durum: İlk senkron tasarımda 30+ saniye yanıt süresi
+Çözüm: Paralel LLM çağrıları ile ~10-15 saniyeye düşürüldü
+
+SORUN 2: Frontend Re-render
+Durum: Gereksiz component re-render'ları
+Çözüm: State yönetimi optimize edildi, koşullu render eklendi
+
+================================================================================
+9. UYGULAMA EKRAN GÖRÜNTÜLERİ VE AÇIKLAMALAR
+================================================================================
+
+[NOT: Bu bölüme uygulamanın çalışır halinden alınan ekran görüntüleri 
+eklenmelidir. Aşağıda açıklayıcı metin örneği verilmiştir.]
+
+EKRAN GÖRÜNTÜSÜ 1: Ana Sayfa - Arama Ekranı
+-------------------------------------------
+[Ekran görüntüsü buraya eklenecek]
+
+Açıklama: Kullanıcı karşılama ekranı. Ortada arama kutusu, koyu tema arka plan
+ve glassmorphism efektli tasarım görülmektedir.
+
+EKRAN GÖRÜNTÜSÜ 2: Yükleme Durumu
+---------------------------------
+[Ekran görüntüsü buraya eklenecek]
+
+Açıklama: "THYAO analiz ediliyor..." mesajı ile yazı makinesi animasyonu. 
+Kullanıcıya analiz sürecinin devam ettiği bilgisi verilmektedir.
+
+EKRAN GÖRÜNTÜSÜ 3: Analiz Sonuçları - 3 Sütun
+---------------------------------------------
+[Ekran görüntüsü buraya eklenecek]
+
+Açıklama: Makro, Teknik ve Temel analiz sonuçlarının 3 sütunlu grid düzeninde
+gösterimi. Her sütun farklı renk aksan ile ayrılmıştır.
+
+EKRAN GÖRÜNTÜSÜ 4: Yapay Zeka Sentezi
+-------------------------------------
+[Ekran görüntüsü buraya eklenecek]
+
+Açıklama: 3 analizin sentezlenmiş hali. Yönetici özeti, AL/SAT/TUT önerisi
+ve detaylı değerlendirme markdown formatında gösterilmektedir.
+
+EKRAN GÖRÜNTÜSÜ 5: API Dokümantasyonu (Swagger)
+-----------------------------------------------
+[Ekran görüntüsü buraya eklenecek]
+
+Açıklama: FastAPI'nin otomatik oluşturduğu Swagger UI. /docs endpoint'inde
+erişilebilir. API endpoint'leri ve şemaları görülmektedir.
+
+================================================================================
+10. SONUÇLAR VE DEĞERLENDİRME
+================================================================================
+
+10.1. Başarılar
+---------------
+✅ Modüler ve genişletilebilir mimari başarıyla uygulandı
+✅ Repository Pattern ile veritabanı bağımsızlığı sağlandı
+✅ LangChain Map-Reduce pipeline ile paralel LLM işleme gerçekleştirildi
+✅ Premium ve modern kullanıcı arayüzü tasarlandı
+✅ 3 farklı analiz perspektifi entegre edildi
+✅ Türkçe dil desteği tam olarak sağlandı
+✅ Hata toleranslı sistem tasarlandı
+
+10.2. Öğrenilen Dersler
+-----------------------
+• Asenkron programlama: asyncio ve paralel işlem yönetimi
+• LLM Orkestrasyonu: LangChain ile chain yönetimi ve prompt engineering
+• Modern Web Geliştirme: Next.js App Router, React Server Components
+• Finansal Analiz: Teknik göstergeler, temel oranlar, makro ekonomi
+• API Tasarımı: RESTful prensipler, OpenAPI spesifikasyonu
+• Yazılım Mimarisi: Repository Pattern, Dependency Injection
+
+10.3. Gelecek Geliştirmeler
+---------------------------
+📌 Veritabanı Migrasyonu:
+   - Supabase entegrasyonu
+   - Kullanıcı yetkilendirme
+
+📌 Özellik Eklentileri:
+   - Portföy takibi
+   - Karşılaştırmalı analiz
+   - Alarm sistemi
+   - Geçmiş analizler
+
+📌 Performans İyileştirmeleri:
+   - Redis cache
+   - Streaming LLM yanıtları
+   - WebSocket desteği
+
+📌 Mobil Uygulama:
+   - React Native ile native mobil app
+
+================================================================================
+                                    SON
+================================================================================
+
+Proje Kodu: https://github.com/[username]/FinChat (varsa)
+İletişim: [email adresi]
+
+Bu rapor "Profesyonel Yazılım Geliştirme 2" dersi kapsamında hazırlanmıştır.
+
+================================================================================

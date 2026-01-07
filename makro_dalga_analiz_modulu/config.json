@@ -1,0 +1,87 @@
+{
+  "global_settings": {
+    "cpi_code": "TP.FE.OKTG01",
+    "lag_penalty_start_days": 45,
+    "lag_decay_rate_daily": 0.01
+  },
+  "LD": {
+    "description": "Reel Likidite (Enflasyondan Arindirilmis)",
+    "min_coverage": 0.7,
+    "series": {
+      "m2": { "code": "TP.HPBITABLO1.11", "weight": 0.5, "transform": "real_yoy", "freq": "weekly", "agg_method": "last", "unit": "Reel %" },
+      "credit": { "code": "TP.AB.N25", "weight": 0.5, "transform": "real_yoy", "freq": "weekly", "agg_method": "last", "unit": "Reel %" }
+    },
+    "z_window": 36,
+    "winsor": [0.01, 0.99],
+    "map_method": "rolling_min_max",
+    "map_window": 120,
+    "smoothing_alpha": 0.2,
+    "thresholds": {"falling":0.4, "neutral":0.6, "rising":0.75},
+    "hysteresis_months": 2
+  },
+  "FXD": {
+    "description": "Kur ve Rezerv Baskisi",
+    "min_coverage": 0.7,
+    "series": {
+      "usd_try": { "code": "TP.DK.USD.A.YTL", "weight": 0.5, "transform": "raw", "freq": "daily", "daily_agg": "pct_30", "unit": "% (30d)" },
+      "reserves": { "code": "TP.AB.C2", "weight": 0.3, "transform": "yoy%", "freq": "weekly", "agg_method": "last", "unit": "YoY %" },
+      "net_foreign_assets": { "code": "TP.AB.A02", "weight": 0.2, "transform": "diff", "freq": "weekly", "unit": "Change (TL)" }
+    },
+    "z_window": 36,
+    "winsor": [0.01, 0.99],
+    "map_method": "logistic",
+    "logistic_params": {"a": 0.8},
+    "smoothing_alpha": 0.25
+  },
+  "RPD": {
+    "description": "Risk Primi (CDS)",
+    "min_coverage": 0.5,
+    "series": {
+      "cds": { "code": "EXT_CDS", "weight": 1.0, "transform": "raw", "freq": "daily", "unit": "bps" }
+    },
+    "z_window": 36,
+    "winsor": [0.01, 0.99],
+    "map_method": "rolling_min_max",
+    "map_window": 120,
+    "smoothing_alpha": 0.2
+  },
+  "INFD": {
+    "description": "Enflasyon Trendi",
+    "min_coverage": 0.7,
+    "series": {
+      "cpi": { "code": "TP.FE.OKTG01", "weight": 0.7, "transform": "yoy%", "freq": "monthly", "unit": "%" },
+      "core_cpi": { "code": "TP.FE.OKTG04", "weight": 0.3, "transform": "yoy%", "freq": "monthly", "unit": "%" }
+    },
+    "z_window": 36,
+    "winsor": [0.01, 0.99],
+    "map_method": "rolling_min_max",
+    "map_window": 120,
+    "smoothing_alpha": 0.2
+  },
+  "IRD": {
+    "description": "Faiz Politikasi (Reel Mevduat Faizi)",
+    "min_coverage": 0.7,
+    "series": {
+      "deposit_rate": { "code": "TP.KTF10", "weight": 1.0, "transform": "real_spread", "freq": "weekly", "agg_method": "last", "unit": "Reel Puan" }
+    },
+    "z_window": 36,
+    "winsor": [0.01, 0.99],
+    "map_method": "rolling_min_max",
+    "map_window": 120,
+    "smoothing_alpha": 0.2,
+    "thresholds": {"falling": 0.6, "neutral": 0.4, "rising": 0.2} 
+  },
+  "FLO": {
+    "description": "Yabanci Fon Akisi",
+    "min_coverage": 0.7,
+    "series": {
+      "equity_flow": { "code": "TP.MKNETHAR.M7", "weight": 0.7, "transform": "raw", "freq": "weekly", "agg_method": "sum", "unit": "USD mn" },
+      "bond_flow": { "code": "TP.MKNETHAR.M8", "weight": 0.3, "transform": "raw", "freq": "weekly", "agg_method": "sum", "unit": "USD mn" }
+    },
+    "z_window": 36,
+    "winsor": [0.01, 0.99],
+    "map_method": "rolling_min_max",
+    "map_window": 120,
+    "smoothing_alpha": 0.2
+  }
+}

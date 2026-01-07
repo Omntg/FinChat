@@ -1,0 +1,96 @@
+# FinChat Backend Başlatma Rehberi
+# ================================
+
+## Ön Koşullar
+- Python 3.10+ yüklü olmalı
+- Proje dizini: C:\Users\osman\Projects\FinChat
+
+## Adım 1: Proje Dizinine Git
+```powershell
+cd C:\Users\osman\Projects\FinChat
+```
+
+## Adım 2: Virtual Environment'ı Aktif Et
+
+### PowerShell için:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### CMD (Command Prompt) için:
+```cmd
+.venv\Scripts\activate.bat
+```
+
+### Git Bash / Linux / Mac için:
+```bash
+source .venv/Scripts/activate
+```
+
+Başarılı olursa terminal prompt'unun başında (.venv) yazısını göreceksiniz:
+```
+(.venv) PS C:\Users\osman\Projects\FinChat>
+```
+
+## Adım 3: Backend Sunucusunu Başlat
+```powershell
+python backend\run_server.py
+```
+
+## Başarılı Başlangıç Çıktısı
+```
+🚀 Starting FinChat API Server...
+📁 Backend directory: C:\Users\osman\Projects\FinChat\backend
+📖 API Documentation: http://127.0.0.1:8000/docs
+==================================================
+INFO:     Application startup complete.
+```
+
+## API Endpoint'leri
+- Swagger Docs: http://127.0.0.1:8000/docs
+- Health Check: GET http://127.0.0.1:8000/health
+- Chat Analizi: POST http://127.0.0.1:8000/api/v1/chat
+
+## Test İsteği Gönderme (Ayrı Terminal)
+```powershell
+# Önce yeni terminalde venv aktif et
+cd C:\Users\osman\Projects\FinChat
+.\.venv\Scripts\Activate.ps1
+
+# Test script'ini çalıştır
+python test_api.py
+```
+
+## Manuel cURL İle Test
+```powershell
+curl -X POST http://127.0.0.1:8000/api/v1/chat `
+  -H "Content-Type: application/json" `
+  -d '{"query": "THYAO analizi"}'
+```
+
+## Sunucuyu Durdurmak İçin
+Terminalde Ctrl+C tuşlarına basın.
+
+## Sorun Giderme
+
+### "Execution Policy" Hatası Aldıysanız:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### Bağımlılıkları Yeniden Yüklemek İçin:
+```powershell
+.\.venv\Scripts\pip install -r backend\requirements.txt
+```
+
+### .env Dosyası Kontrolü:
+backend\.env dosyasında şu değişkenler olmalı:
+- LLM_API_KEY=...
+- LLM_BASE_URL=...
+- LLM_MODEL=...
+- LOG_LEVEL=INFO
+
+## Hızlı Başlatma (Tek Satır)
+```powershell
+cd C:\Users\osman\Projects\FinChat; .\.venv\Scripts\Activate.ps1; python backend\run_server.py
+```

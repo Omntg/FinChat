@@ -1,0 +1,68 @@
+{
+  "META": {
+    "Rapor_Tarihi": "2026-01-07",
+    "Sistem_Versiyonu": "2.1 (Robust)",
+    "Genel_Guven_Skoru": 95
+  },
+  "DALGALAR": [
+    {
+      "Tanim": "Reel Likidite",
+      "Durum": "Neutral",
+      "Skor": 0.55,
+      "Yorum_Ipucu": "Rising = BIST Pozitif",
+      "Bilesenler": {
+        "m2": "7.50 Reel %",
+        "credit": "15.71 Reel %"
+      }
+    },
+    {
+      "Tanim": "Kur Baskisi",
+      "Durum": "Falling",
+      "Skor": 0.37,
+      "Yorum_Ipucu": "Neutral/Falling = Stabilite",
+      "Bilesenler": {
+        "usd_try": "1.33 % (30d)",
+        "reserves": "NaN",
+        "net_foreign_assets": "-16444837767.00 Change (TL)"
+      }
+    },
+    {
+      "Tanim": "Risk Primi (CDS)",
+      "Durum": "Falling",
+      "Skor": 0.4,
+      "Yorum_Ipucu": "Falling = BIST Pozitif",
+      "Bilesenler": {
+        "cds": "208.61 bps"
+      }
+    },
+    {
+      "Tanim": "Enflasyon Trendi",
+      "Durum": "Falling",
+      "Skor": 0.09,
+      "Yorum_Ipucu": "Falling = Tahvil Pozitif",
+      "Bilesenler": {
+        "cpi": "30.89 %",
+        "core_cpi": "31.08 %"
+      }
+    },
+    {
+      "Tanim": "Reel Mevduat Faizi",
+      "Durum": "High",
+      "Skor": 0.86,
+      "Yorum_Ipucu": "High = BIST Negatif (Alternatif Maliyet)",
+      "Bilesenler": {
+        "deposit_rate": "15.48 Reel Puan"
+      }
+    },
+    {
+      "Tanim": "Yabanci Fon Akisi",
+      "Durum": "Neutral",
+      "Skor": 0.49,
+      "Yorum_Ipucu": "Rising = BIST Pozitif",
+      "Bilesenler": {
+        "equity_flow": "818.85 USD mn",
+        "bond_flow": "282.76 USD mn"
+      }
+    }
+  ]
+}

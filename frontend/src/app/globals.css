@@ -1,0 +1,205 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'Inter', var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', var(--font-geist-mono), monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+/* FinChat Premium Dark Theme - Always Dark Mode */
+:root {
+  --radius: 0.625rem;
+  /* Premium Dark Theme Palette */
+  --background: #0A0B10;
+  --foreground: #E0E0E0;
+  --card: #121212;
+  --card-foreground: #E0E0E0;
+  --popover: #121212;
+  --popover-foreground: #E0E0E0;
+  --primary: #3B82F6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1A1A1A;
+  --secondary-foreground: #E0E0E0;
+  --muted: #1A1A1A;
+  --muted-foreground: #9E9E9E;
+  --accent: #10B981;
+  --accent-foreground: #FFFFFF;
+  --destructive: #EF4444;
+  --border: #2A2A2A;
+  --input: #1A1A1A;
+  --ring: #3B82F6;
+  --chart-1: #3B82F6;
+  --chart-2: #10B981;
+  --chart-3: #6366F1;
+  --chart-4: #F59E0B;
+  --chart-5: #EC4899;
+  --sidebar: #0A0B10;
+  --sidebar-foreground: #E0E0E0;
+  --sidebar-primary: #3B82F6;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #1A1A1A;
+  --sidebar-accent-foreground: #E0E0E0;
+  --sidebar-border: #2A2A2A;
+  --sidebar-ring: #3B82F6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Markdown Prose Styling for Financial Analysis */
+.prose-finance {
+  @apply text-foreground;
+}
+
+.prose-finance h1,
+.prose-finance h2,
+.prose-finance h3,
+.prose-finance h4 {
+  @apply text-foreground font-semibold;
+}
+
+.prose-finance h1 {
+  @apply text-xl mb-4;
+}
+
+.prose-finance h2 {
+  @apply text-lg mb-3;
+}
+
+.prose-finance h3 {
+  @apply text-base mb-2;
+}
+
+.prose-finance p {
+  @apply text-muted-foreground leading-relaxed mb-3;
+}
+
+.prose-finance ul,
+.prose-finance ol {
+  @apply text-muted-foreground mb-3 pl-5;
+}
+
+.prose-finance li {
+  @apply mb-1;
+}
+
+.prose-finance strong {
+  @apply text-foreground font-medium;
+}
+
+.prose-finance code {
+  @apply bg-secondary px-1.5 py-0.5 rounded text-sm font-mono;
+}
+
+.prose-finance blockquote {
+  @apply border-l-2 border-primary pl-4 italic text-muted-foreground;
+}
+
+.prose-finance hr {
+  @apply border-border my-4;
+}
+
+.prose-finance table {
+  @apply w-full border-collapse mb-4;
+}
+
+.prose-finance th,
+.prose-finance td {
+  @apply border border-border px-3 py-2 text-left;
+}
+
+.prose-finance th {
+  @apply bg-secondary font-medium;
+}
+
+/* Number styling for financial data */
+.font-financial {
+  font-family: 'Roboto Mono', monospace;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+/* Scroll styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* Typing cursor animation */
+@keyframes blink {
+
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}

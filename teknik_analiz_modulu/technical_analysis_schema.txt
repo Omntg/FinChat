@@ -1,0 +1,156 @@
+# LLM TEKNİK ANALİST İÇİN VERİ BESLEME ŞEMASI (TECHNICAL DATA FEED SCHEMA)
+# Kaynak Modüller: EMA, Momentum, Liquidity, Regression Scripts
+# Versiyon: 6.1 (ENHANCED INTERPRETATION COMMENTS)
+
+# ==============================================================================
+# BÖLÜM 0: SİSTEM REHBERİ (SYSTEM PROMPT CONTEXT)
+# Bu bölüm, LLM'e veriyi yorumlamadan önce verilmesi gereken "Zihin Haritası"dır.
+# ==============================================================================
+"""
+SEN DÜNYA STANDARTLARINDA BİR TEKNİK ANALİST VE PORTFÖY YÖNETİCİSİSİN.
+Analiz ettiğin veriler "Dinamik/Adaptive" modellerden gelmektedir. 
+Statik destek/direnç mantığıyla değil, "GİDİŞAT (MOMENTUM)" mantığıyla yorumlamalısın.
+
+1. KRİTİK ANALİZ FELSEFESİ (SKORUN YÖNÜ > SKORUN KENDİSİ):
+   - Modeller her yeni veriyle kendini günceller (Dinamik Regresyon).
+   - Bu yüzden "Kanal kırıldı" demek yerine "Eğim bozuldu" veya "Skor ivme kaybetti" demelisin.
+   - KURAL: 
+     * Skor 80'e DÜŞMÜŞSE (100 -> 80): "Güç Kaybı / Kar Satışı Riski" (Negatif).
+     * Skor 80'e YÜKSELMİŞSE (60 -> 80): "Trend Güçleniyor / Alım İştahı" (Pozitif).
+   - "_delta" (Değişim) alanları son 1 haftalık (5 bar) değişimi gösterir. Pozitifse iyileşme, negatifse bozulma vardır.
+
+2. TUZAKLAR VE DOĞRU YORUMLAR:
+   
+   A. EMA SKORU TUZAĞI (Delta vs Skor)
+      - DURUM: 'ema_score' 90 AMA 'ema_score_delta' -15.
+      - YORUM: "Trend hala güçlü görünse de çok sert güç kaybediyor. Zirve görülmüş olabilir."
+
+   B. LİKİDİTE TUZAĞI (Volume Spike)
+      - DURUM: Fiyat düşerken 'liquidity_score_delta' pozitif (+10).
+      - YORUM: "Düşüşe hacim eşlik ediyor, bu bir kaçış/panik satışıdır."
+
+   C. REGRESYON DELTA TUZAĞI
+      - DURUM: 'reg_score' 95'ten 90'a düştü (Delta -5).
+      - YORUM: Kanal yapısı bozulmaya başlamış, volatilitenin arttığına işarettir.
+
+3. SENTEZ ALGORİTMASI:
+   1. Önce "Skor Değişimlerine (Delta)" bak: Rüzgar arkadan mı esiyor, karşıdan mı?
+   2. Sonra "Regresyon Eğimine" bak: Yön yukarı mı, aşağı mı döndü?
+   3. En son "Anlık Konuma" bak: Alım için ucuz mu?
+   4. EKSİK VERİ (NULL) YORUMLAMA:
+      - Eğer bir alan 'null' veya 'None' ise, o veri hesaplanamamış veya tespit edilememiştir.
+      - Örnek: "Destek_2_Orta": null -> "Hisse için ikinci bir destek seviyesi bulunamadı."
+      - Bu bir hata değil, verinin doğasıdır. Mevcut verilerle analize devam et.
+"""
+
+# ==============================================================================
+# BÖLÜM 1: VERİ YAPISI (JSON PAYLOAD)
+# ==============================================================================
+
+{
+  "1_VARLIK_KIMLIK": {
+    "Sembol": "SYMBOL",
+    "Analiz_Tarihi": "DATE",
+    "Son_Fiyat": "CLOSE"
+  },
+
+  "2_TREND_GIDISATI_EMA": {
+    "Yorum_Rehberi": "Delta negatifse (-), yüksek skor bile risklidir.",
+    "Genel_Trend_Skoru": "ema_score",             // [0-100] | >80: Çok Güçlü Trend | 40-60: Yatay/Belirsiz | <40: Zayıf/Düşüş
+    "Trend_Skoru_Degisimi_1Hafta": "ema_score_delta", // [HESAPLANDI] | Pozitif (+): Trend güçleniyor | Negatif (-): Trend güç kaybediyor/Yorulma var.
+    "Trend_Etiketi": "ema_label",                 // [TEXT] | Örnek: "BULL_STRONG", "BEAR_WEAK"
+    "Bilesenler": {
+      "Siralama_Kalitesi": "sequencing_score",    // [0-100] | 100: Mükemmel sıralama (Kısa > Orta > Uzun vade). Düşükse trend karışık.
+      "Trend_Egimi_Skoru": "slope_score",         // [0-100] | Ortalamaların ne kadar dik açıyla yükseldiği. Yüksekse agresif ralli.
+      "Ham_Egim_Yuzdesi": "weighted_slope_pct",   // [Sayısal %] | Gerçek eğim yüzdesi. + ise yükseliş, - ise düşüş.
+      "Makas_Genisligi_Skor": "spread_score",     // [0-100] | Ortalamalar arası mesafe. Çok yüksekse (100'e yakın) "Overextended" (aşırı uzama) riski.
+      "Ham_Ortalama_Makas_Yuzdesi": "avg_spread_pct", // [Sayısal %] | >%10 ise Parabolik Risk/Düzeltme İhtimali Artar.
+      "Trend_Yasi_Bar": "bars_in_sequence"        // [Sayı] | Trendin kaç bardır (gündür) bozulmadan sürdüğü. Çok uzunsa trend yaşlanmıştır.
+    }
+  },
+
+  "3_MOMENTUM_VE_IVME": {
+    "Yorum_Rehberi": "Anomali (Z-Score) yüksekse ve yön aşağıysa 'Çöküş', yön yukarıysa 'Ralli'dir.",
+    "Genel_Momentum_Skoru": "momentum_score",     // [0-100] | Hareketin hızı. >70 Güçlü ivme.
+    "Momentum_Skoru_Degisimi_1Hafta": "momentum_score_delta", // [HESAPLANDI] | Hızın değişimi. Negatifse fiyat yükselse bile momentum uyumsuzluğu (Divergence) var demektir.
+    "Momentum_Etiketi": "momentum_label",
+    "Bilesenler": {
+      "Kisa_Vade_Guc": "A_score",                 // RSI/Stoch türevi kısa vade güç.
+      "Ivme_Anomalis_Z": "accel_z",               // [Z-Score] | > 2.0 veya < -2.0 ise OLAĞANDIŞI hareket. Haber kaynaklı sert fiyatlama olabilir.
+      "Hizlanma_Skoru": "D_score"                 // Trendin hızlanma katsayısı.
+    },
+    "Yorgunluk_Gostergeleri": {
+      "Zirveye_Yakinlik_120G": "run_pct_120",     // [0.0 - 1.0] | > 0.95: Son 120 günün zirvesinde. | < 0.05: Son 120 günün dibinde.
+      "Ortalamadan_Sapma_20G": "dist20"           // [Sayısal] | 20 günlük ortalamadan % kaç uzakta? Aşırı sapmalar ortalamaya dönüş (Mean Reversion) getirir.
+    }
+  },
+
+  "4_DINAMIK_KANAL_ANALIZI_REGRESYON": {
+    "Yorum_Rehberi": "Kanal Dinamiktir. Delta negatifse kanal yapısı (disiplini) bozuluyordur.",
+    "KISA_VADE": {
+      "Kanal_Yonu_Sinyali": "reg_label_short",    // [TEXT] | UPTREND / DOWNTREND / SIDEWAYS
+      "Trend_Kalite_Skoru": "reg_score_short",    // [0-100] | R-Kare (R2) türevi. Yüksekse fiyat kanala sadıktır, teknik analize iyi tepki verir. Düşükse kararsızdır.
+      "Trend_Kalite_Degisimi": "reg_score_delta_short", // [HESAPLANDI] | Kalite düşüyorsa volatilite artıyordur, kanal bozulabilir.
+      "Korelasyon_Pearson": "pearson_r_short",    // [-1 ile +1] | +1'e yakınsa mükemmel boğa, -1'e yakınsa mükemmel ayı. 0 ise yatay.
+      "Egim_Yuzde": "reg_slope_pct_short",        // [Sayısal %] | Kanalın günlük yükseliş hızı.
+      "Kanaldaki_Konum": "reg_pos_short",         // [0-100] | 0: Kanal Dibi (Destek) | 50: Orta Bant | 100: Kanal Tepesi (Direnç).
+      "Kanal_Genisligi_Spread": "reg_spread_pct_short" // [Sayısal %] | Kanalın genişliği. Dar kanal patlama habercisi, geniş kanal yüksek volatilite.
+    },
+    "ORTA_VADE": {
+      "Kanal_Yonu_Sinyali": "reg_label_mid",
+      "Trend_Kalite_Skoru": "reg_score_mid",
+      "Trend_Kalite_Degisimi": "reg_score_delta_mid", // [HESAPLANDI]
+      "Egim_Yuzde": "reg_slope_pct_mid",
+      "Kanaldaki_Konum": "reg_pos_mid"            // Orta vadeli destek/direnç konumu. 0'a yakınsa "Alım Fırsatı" olabilir (Trend yukarıysa).
+    },
+    "UZUN_VADE": {
+      "Kanal_Yonu_Sinyali": "reg_label_long",
+      "Trend_Kalite_Skoru": "reg_score_long",
+      "Trend_Kalite_Degisimi": "reg_score_delta_long", // [HESAPLANDI]
+      "Egim_Yuzde": "reg_slope_pct_long",
+      "Kanaldaki_Konum": "reg_pos_long"
+    }
+  },
+
+  "5_GUVEN_VE_LIKIDITE": {
+    "Yorum_Rehberi": "Fiyat düşerken Hacim/Likidite artıyorsa bu güven değil, kaçıştır.",
+    "Genel_Likidite_Skoru": "liquidity_score",    // [0-100] | Tahtanın derinliği ve işlem kolaylığı. Düşükse (örn <30) manipülasyona açıktır, yüklü girilmez.
+    "Likidite_Skoru_Degisimi": "liquidity_score_delta", // [HESAPLANDI] | İlginin artıp azalmadığı.
+    "Likidite_Etiketi": "liquidity_label",
+    "Ham_Veriler": {
+      "Ortalama_Hacim_TL": "avg_turnover",        // [TL] | Günlük ortalama işlem hacmi.
+      "Hacim_Istikrari_CV": "vol_cv"              // [Sayısal] | Düşükse istikrarlı hacim, Yüksekse (örn > 1.0) hacim bir var bir yok (güvensiz).
+    },
+    "Goreceli_Konum": {
+      "Hacim_Siralama": "score_turnover",         // Borsa geneline göre hacim sıralaması puanı.
+      "Derinlik_Siralama": "score_amihud"         // Fiyat etkileme katsayısı (Amihud) puanı.
+    }
+  },
+
+  "6_DESTEK_VE_DIRENC": {
+    "Yorum_Rehberi": "Statik seviyelerdir. Fiyat bu seviyelere yaklaştığında tepki vermesi beklenir.",
+    "Yakin_Destekler": {
+      "Destek_1_Orta": "support_1_mid", // [Fiyat] | En yakın alt destek seviyesi.
+      "Destek_1_Guc": "support_1_strength", // [Skor] | Destek gücü. Yüksekse kırılması zordur.
+      "Destek_2_Orta": "support_2_mid"  // [Fiyat] | İkinci destek seviyesi.
+    },
+    "Yakin_Direncler": {
+      "Direnc_1_Orta": "resistance_1_mid", // [Fiyat] | En yakın üst direnç seviyesi.
+      "Direnc_1_Guc": "resistance_1_strength", // [Skor] | Direnç gücü.
+      "Direnc_2_Orta": "resistance_2_mid"
+    }
+  },
+
+  "7_RISK_VE_ALFA": {
+    "Yorum_Rehberi": "Fon Yöneticisi Modülü. Volatiliteye göre risk ve Endekse (XU100) göre performans.",
+    "Risk_Yonetimi": {
+      "Volatilite_ATR_14": "atr_14", // [Fiyat] | Günlük ortalama hareket marjı (TL).
+      "Volatilite_Yuzde": "atr_pct", // [Sayısal %] | Fiyata göre risk oranı. >%5 ise Yüksek Volatilite.
+      "Onerilen_Stop_Loss": "stop_loss_2atr" // [Fiyat] | Volatiliteye göre güvenli stop seviyesi (2xATR).
+    },
+    "Goreceli_Performans_Alpha": {
+      "Alpha_1Hafta": "alpha_1w", // [Sayısal %] | XU100'den ne kadar fazla/az getirdi (5 Gün). Pozitifse Endeksi Yendi.
+      "Alpha_1Ay": "alpha_1m"     // [Sayısal %] | XU100'den ne kadar fazla/az getirdi (20 Gün).
+    }
+  }
+}

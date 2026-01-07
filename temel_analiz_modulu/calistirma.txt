@@ -1,0 +1,5 @@
+conda deactivate
+
+cd temel_analiz_modulu
+
+python 

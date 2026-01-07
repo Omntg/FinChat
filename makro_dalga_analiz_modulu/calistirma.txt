@@ -1,0 +1,5 @@
+conda deactivate
+
+cd makro_dalga_analiz_modulu
+
+python macro_waves_pipeline.py

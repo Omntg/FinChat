@@ -1,0 +1,17 @@
+conda deactivate
+
+cd teknik_analiz_modulu
+
+python tvData_4s_1D.py
+
+python calculate_ema_score.py
+
+python calculate_alpha_risk.py
+
+python calculate_liquidity_score.py
+
+python calculate_momentum_score.py
+
+python SR.py
+
+python generate_master_json.py
