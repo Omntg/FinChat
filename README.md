@@ -14,6 +14,12 @@ Aşağıdaki tam sayfa görüntüde, depoda kayıtlı [Aralık 2025 tarihli THYA
 
 [Tüm kartların açık olduğu tam boy rapor](docs/finchat-analiz-raporu.jpg)
 
+### ISKPL analiz çıktısı
+
+Proje sunumundan alınan FinChat ekranı.
+
+[![ISKPL analiz raporunda makro, teknik ve temel analiz kartları](docs/finchat-iskpl-analiz.png)](docs/finchat-iskpl-analiz.png)
+
 ## Mimari
 
 Analiz verileri, kullanıcı isteğinden önce ayrı betiklerle hazırlanır. FastAPI, istek sırasında yapılandırılmış çıktıları okur. LangChain üç analiz görevini başlatır ve dönen metinlerden sentez raporu üretir. Next.js sonuçları üç kart ve bir ortak rapor olarak gösterir.
