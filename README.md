@@ -1,148 +1,71 @@
-# FinChat - AI-Powered Financial Analysis Platform 🚀
+# FinChat
 
-FinChat is a comprehensive financial analysis system designed for the Borsa Istanbul (BIST) market. It integrates **Macroeconomic**, **Technical**, and **Fundamental** analysis modules into a unified, AI-driven chat interface, acting as an autonomous financial advisor.
+**BIST hisseleri için makro, teknik ve temel analiz raporu**
 
-The system uses **FastAPI** for the backend orchestration, **LangChain** for LLM management (specifically designed for GLM-4/OpenAI models), and **Next.js** for a modern, responsive frontend.
+FinChat, girilen hisse kodu için üç analiz alanını bir araya getiren bir araştırma prototipidir. Python betikleri piyasa ve finansal verileri yapılandırılmış dosyalara dönüştürür. FastAPI bu dosyalardan ilgili verileri alır, LangChain ile analiz metinlerini üretir ve üç sonucu ortak bir raporda birleştirir.
 
----
+[Çalışma ekranı](#çalışma-ekranı) · [Mimari](#mimari) · [Yerel çalıştırma](#yerel-çalıştırma)
 
-## 🏗️ Architecture Overview
+## Çalışma ekranı
 
-The project follows a modular micro-service-like architecture where data generation is decoupled from the query engine.
+Aşağıdaki tam sayfa görüntüde, depoda kayıtlı [Aralık 2025 tarihli THYAO yanıtı](api_response.json) FinChat arayüzünde açılmıştır. Üstte üç analiz kartı, altta bu analizleri birleştiren sentez raporu görünür.
 
-### 1. 🧠 Core Analysis Modules (Data Engines)
-These modules run independently (scheduled/batch) to generate rich JSON datasets that feed the AI.
+[![FinChat çalışma ekranı. THYAO için makro, teknik ve temel analiz kartları ile sentez raporu.](docs/finchat-uygulama.jpg)](docs/finchat-analiz-raporu.jpg)
 
-*   **🌍 Macro Wave Analysis (`makro_dalga_analiz_modulu`):** 
-    *   Analyzes global and local economic indicators (Inflation, Interest Rates, CDS).
-    *   Generates a global market sentiment score (Bullish/Bearish) using econometric models.
-*   **📈 Technical Analysis (`teknik_analiz_modulu`):**
-    *   Processes TradingView data for all BIST stocks.
-    *   Calculates specialized metrics: EMA Trends, Momentum (Z-Score), Linear Regression Channels, Liquidity, and Alpha Risk.
-*   **📊 Fundamental Analysis (`temel_analiz_modulu`):**
-    *   Parses quarterly financial statements (KAP).
-    *   Scores companies based on Piotroski F-Score, Altman Z-Score, and Beneish M-Score.
-    *   *Note: Excludes Banking (XBANK) and Insurance (XSGRT) sectors.*
+[Tüm kartların açık olduğu tam boy rapor](docs/finchat-analiz-raporu.jpg)
 
-### 2. ⚙️ Backend (The Brain)
-*   **Framework:** FastAPI (Python)
-*   **Orchestration:** LangChain
-*   **Logic:** Implements a Map-Reduce pipeline:
-    1.  **Map:** Parallelly consults Macro, Technical, and Fundamental "experts" (LLM chains).
-    2.  **Reduce:** Synthesizes these insights into a final "Senior CIO" verdict.
+## Mimari
 
-### 3. 🖥️ Frontend (The Face)
-*   **Framework:** Next.js (React) + TypeScript
-*   **Styling:** Tailwind CSS + Shadcn UI
-*   **Features:** Real-time chat interface, structured markdown rendering, interactive data visualization.
+Analiz verileri, kullanıcı isteğinden önce ayrı betiklerle hazırlanır. FastAPI, istek sırasında yapılandırılmış çıktıları okur. LangChain üç analiz görevini başlatır ve dönen metinlerden sentez raporu üretir. Next.js sonuçları üç kart ve bir ortak rapor olarak gösterir.
 
----
-
-## 🛠️ Installation & Setup
-
-### Prerequisites
-*   **Python 3.9+**
-*   **Node.js 18+**
-*   **Git**
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/Omntg/FinChat.git
-cd FinChat
+```mermaid
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 24, "rankSpacing": 32}}}%%
+flowchart LR
+    modules["Makro · Teknik · Temel"] --> data[("JSON çıktıları")]
+    data --> api["FastAPI"]
+    web["Next.js"] -->|"Hisse kodu"| api
+    api --> chains["LangChain · üç analiz ve sentez"]
+    chains --> api
+    api -->|"Rapor"| web
 ```
 
-### 2. Backend Setup
-Create a virtual environment and install dependencies.
+| Veri modülü | Hazırladığı içerik |
+| :--- | :--- |
+| [Makro dalga analizi](makro_dalga_analiz_modulu/) | Likidite, CDS, faiz, enflasyon, kur baskısı ve fon akışı gibi piyasa göstergeleri |
+| [Teknik analiz](teknik_analiz_modulu/) | EMA trendi, momentum, regresyon, likidite, alfa riski ve destek/direnç verileri |
+| [Temel analiz](temel_analiz_modulu/) | Şirket finansallarından büyüme, kârlılık, nakit akışı ve borçluluk göstergeleri ile Piotroski, Altman ve Beneish skorları |
+
+**API.** `POST /api/v1/chat` bir sorgu alır. Yanıtta sembol, üç analiz metni, sentez ve her modül için veri bulunup bulunmadığı bilgisi yer alır. `GET /health` servis durumunu döndürür.
+
+**Teknolojiler.** Python, FastAPI, LangChain ve OpenAI uyumlu model API’si. Arayüzde Next.js, TypeScript, React ve Tailwind CSS kullanılır.
+
+## Yerel çalıştırma
+
+Depodaki JSON çıktıları yerel başlangıç için kullanılabilir. Yeni rapor üretimi, yapılandırılan model sağlayıcısı için bir API anahtarı gerektirir.
+
+### API
+
+Repo kökünde bir Python sanal ortamı oluşturup etkinleştirdikten sonra bağımlılıkları yükleyin.
 
 ```bash
-# Windows
-python -m venv .venv
-.venv\Scripts\activate
-
-# Install Backend Dependencies
-pip install -r backend/requirements.txt
-
-# Install Analysis Module Dependencies (if you plan to run data pipelines)
-pip install pandas numpy requests tvDatafeed
+python -m pip install -r backend/requirements.txt
 ```
 
-**Configuration:**
-Create a `.env` file in the `backend/` directory:
-```env
-OPENAI_API_KEY=your_api_key_here
-OPENAI_API_BASE=https://open.bigmodel.cn/api/paas/v4/ # Example for GLM-4
-```
+`backend/.env` içinde `LLM_API_KEY` tanımlayın. Model sağlayıcısına göre `LLM_BASE_URL` ve `LLM_MODEL` değerleri de ayarlanabilir. Ardından API’yi başlatın.
 
-### 3. Frontend Setup
 ```bash
-cd frontend
-npm install
-```
-
----
-
-## 🚀 Usage
-
-### Step 1: Generate Data (Optional but Recommended)
-Before running the chat, ensure the analysis modules have generated the latest data files.
-
-*   **Macro Data:** `python makro_dalga_analiz_modulu/main.py`
-*   **Technical Data:** `teknik_analiz_modulu/run_pipeline.bat`
-*   **Fundamental Data:** `temel_analiz_modulu/run_financial_pipeline.bat`
-
-### Step 2: Start the Backend Server
-```bash
-# From project root
-.venv\Scripts\activate
 cd backend
 python run_server.py
 ```
-*Server will start at `http://localhost:8000`*
 
-### Step 3: Start the Frontend
+### Web arayüzü
+
+Ayrı bir terminalde repo kökünden çalıştırın.
+
 ```bash
-# Open a new terminal
 cd frontend
+npm ci
 npm run dev
 ```
-*App will be available at `http://localhost:3000`*
 
----
-
-## 📂 Project Structure
-
-```text
-FinChat/
-├── backend/                  # FastAPI Application
-│   ├── app/
-│   │   ├── api/              # API Routes
-│   │   ├── services/         # LangChain Logic
-│   │   └── models/           # Pydantic Schemas
-│   └── requirements.txt
-├── frontend/                 # Next.js Application
-│   ├── src/
-│   │   ├── app/              # App Router
-│   │   └── components/       # UI Components
-│   └── package.json
-├── makro_dalga_analiz_modulu/# Macro Analysis Scripts & Data
-├── teknik_analiz_modulu/     # Technical Analysis Scripts & Data
-└── temel_analiz_modulu/      # Fundamental Analysis Scripts & Data
-```
-
----
-
-## ⚠️ Disclaimer
-
-**Not Financial Advice.** This software is for educational and research purposes only. The analysis provided by the AI is based on historical data and mathematical models, which may not predict future market movements accurately. Always conduct your own due diligence before making investment decisions.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1.  Fork the project
-2.  Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
+Next.js’in gösterdiği yerel adresi tarayıcıda açın. Web arayüzü API’ye `http://127.0.0.1:8000` üzerinden bağlanır.
