@@ -41,6 +41,14 @@ flowchart LR
 | [Teknik analiz](teknik_analiz_modulu/) | EMA trendi, momentum, regresyon, likidite, alfa riski ve destek/direnç verileri |
 | [Temel analiz](temel_analiz_modulu/) | Şirket finansallarından büyüme, kârlılık, nakit akışı ve borçluluk göstergeleri ile Piotroski, Altman ve Beneish skorları |
 
+### İş akışı ne zaman çalışır?
+
+| Aşama | Ne zaman çalışır? | Çıktı |
+| :--- | :--- | :--- |
+| Veri hazırlama | Piyasa veya finansal veriler güncellendiğinde ilgili analiz betiği çalıştırılır. | Makro, teknik ve temel analiz için ayrı JSON dosyaları |
+| Hisse sorgusu | Kullanıcı hisse kodunu gönderdiğinde FastAPI ilgili dosyaları okur. | Makro bağlam ile hisseye özel teknik ve temel analiz |
+| Sentez | İstek içindeki model görevleri tamamlandığında çalışır. | Üç metni birleştiren rapor ve modül bazında veri durumu |
+
 **API.** `POST /api/v1/chat` bir sorgu alır. Yanıtta sembol, üç analiz metni, sentez ve her modül için veri bulunup bulunmadığı bilgisi yer alır. `GET /health` servis durumunu döndürür.
 
 **Teknolojiler.** Python, FastAPI, LangChain ve OpenAI uyumlu model API’si. Arayüzde Next.js, TypeScript, React ve Tailwind CSS kullanılır.
